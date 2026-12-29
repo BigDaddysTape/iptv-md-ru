@@ -195,6 +195,14 @@ def classify_channel(
     name_l = clean_display_name(name).lower()
     grp_l = src_group.lower()
 
+    # Drop Russian regional/oblast clutter (e.g. "Первый Псковский | Псковская область")
+    if "регионал" in grp_l or " | " in name:
+        return None
+
+    # Drop music channels that happen to contain "первый" (e.g. "Первый музыкальный")
+    if "музыкал" in grp_l or "музыкальн" in name_l:
+        return None
+
     # Check cinema rooms first (e.g. "Кинозалы Rutube/Antenna/Kinowalk")
     if any(k in grp_l for k in CINEMA_ROOM_GROUP_KEYWORDS):
         # Keep curated classic movie channels in GROUP_MOVIES even if tagged as кинозал
@@ -202,19 +210,16 @@ def classify_channel(
             return GROUP_MOVIES
         return GROUP_CINEMA_ROOMS
 
-    # Check News & Federal by explicit channel name first (high precision)
-    if any(k in name_l for k in PRIORITY_NEWS_FEDERAL):
-        return GROUP_NEWS_FEDERAL
-
-    # Check Movies & Series by explicit name or group
+    # Check Movies & Series BEFORE federal so "НТВ Сериал / НТВ Хит / НТВ Первый Отдел" go to Movies
     if any(k in grp_l for k in MOVIES_GROUP_KEYWORDS) or any(k in name_l for k in MOVIE_NAME_KEYWORDS):
         return GROUP_MOVIES
 
+    # Check News & Federal by explicit channel name
+    if any(k in name_l for k in PRIORITY_NEWS_FEDERAL):
+        return GROUP_NEWS_FEDERAL
+
     # Check News & Federal by group or broader name keywords
     if any(k in grp_l for k in NEWS_GROUP_KEYWORDS) or any(k in name_l for k in NEWS_NAME_KEYWORDS):
-        # Exclude pure regional unknown channels from "Общественные/Основные" unless known
-        if "регионал" in grp_l:
-            return None
         return GROUP_NEWS_FEDERAL
 
     return None
