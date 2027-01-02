@@ -1,0 +1,17 @@
+{
+  "updated_utc": "2027-01-02 11:31 UTC",
+  "probed_total": 863,
+  "alive_total": 442,
+  "selected_total": 177,
+  "groups": {
+    "Молдова": 12,
+    "Новости и Федеральные": 60,
+    "Кино и Сериалы": 65,
+    "Кинозалы": 40
+  },
+  "epg": {
+    "matched_channels": 109,
+    "programmes": 9046,
+    "epg_kb": 990
+  }
+}
